@@ -1,14 +1,65 @@
 // Configuración base (versión 1) para evaluación de gran escala.
 export const defaultDirectQualificationOptions = [
-  'Datos de salud',
-  'Perfilamiento automatizado',
-  'Videovigilancia',
-  'Datos biométricos o geolocalización',
-  'Datos de menores',
-  'Información financiera',
-  'Transferencias sistemáticas',
-  'Telecomunicaciones',
-  'Instituciones educativas',
+  {
+    id: 'salud',
+    title: 'Datos de salud',
+    description: 'Historial médico, diagnósticos o información clínica',
+    icon: '🧬',
+  },
+  {
+    id: 'perfilamiento',
+    title: 'Perfilamiento automatizado',
+    description: 'Decisiones automatizadas basadas en comportamiento',
+    icon: '🤖',
+  },
+  {
+    id: 'nuevo',
+    title: 'Perfilamiento avanzado',
+    description: 'Decisiones automatizadas basadas en comportamiento',
+    icon: 'Q',
+  },
+  {
+    id: 'video',
+    title: 'Videovigilancia',
+    description: 'Uso de cámaras para monitoreo continuo',
+    icon: '📹',
+  },
+  {
+    id: 'biometricos',
+    title: 'Biométricos o geolocalización',
+    description: 'Huella, rostro o ubicación en tiempo real',
+    icon: '📍',
+  },
+  {
+    id: 'menores',
+    title: 'Datos de menores',
+    description: 'Información de niños o adolescentes',
+    icon: '👶',
+  },
+  {
+    id: 'financiero',
+    title: 'Información financiera',
+    description: 'Datos bancarios, créditos o ingresos',
+    icon: '💳',
+  },
+  {
+    id: 'transferencias',
+    title: 'Transferencias sistemáticas',
+    description: 'Envío recurrente de datos a terceros',
+    icon: '🔄',
+  },
+  {
+    id: 'telecom',
+    title: 'Telecomunicaciones',
+    description: 'Operadores o gestión masiva de comunicaciones',
+    icon: '📡',
+  },
+  {
+    id: 'educacion',
+    title: 'Instituciones educativas',
+    description: 'Tratamiento de datos de estudiantes',
+    icon: '🎓',
+  },
 ];
 
 export const defaultScoringQuestions = [

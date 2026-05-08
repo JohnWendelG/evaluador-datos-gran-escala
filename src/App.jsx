@@ -5,6 +5,7 @@ import AdminPage from './pages/AdminPage';
 import EvaluationPage from './pages/EvaluationPage';
 import HistoryPage from './pages/HistoryPage';
 import HomePage from './pages/HomePage';
+import IntroPage from './pages/IntroPage';
 import ResultPage from './pages/ResultPage';
 import { qualifiesByScore } from './utils/evaluation';
 import { exportEvaluationToPdf } from './utils/pdf';
@@ -16,7 +17,7 @@ import {
 } from './utils/storage';
 
 const initialState = {
-  step: 'home',
+  step: 'intro',
   directSelections: [],
   answers: {},
   score: 0,
@@ -25,7 +26,7 @@ const initialState = {
 };
 
 const App = () => {
-  const [config, setConfig] = useState(() => loadAdminConfig(defaultAdminConfig));
+  const [config, setConfig] = useState(defaultAdminConfig);
   const [history, setHistory] = useState(() => loadEvaluationHistory());
   const [state, setState] = useState(initialState);
 
@@ -42,16 +43,17 @@ const App = () => {
     setState((prev) => ({ ...prev, step: 'evaluation' }));
   };
 
-  const handleToggleDirect = (option) => {
-    setState((prev) => {
-      const isSelected = prev.directSelections.includes(option);
-      const nextSelections = isSelected
-        ? prev.directSelections.filter((item) => item !== option)
-        : [...prev.directSelections, option];
+  const handleToggleDirect = (optionId) => {
+  setState((prev) => {
+    const isSelected = prev.directSelections.includes(optionId);
 
-      return { ...prev, directSelections: nextSelections };
-    });
-  };
+    const nextSelections = isSelected
+      ? prev.directSelections.filter((item) => item !== optionId)
+      : [...prev.directSelections, optionId];
+
+    return { ...prev, directSelections: nextSelections };
+  });
+};
 
   const handleAnswerChange = (questionId, points) => {
     setState((prev) => ({
@@ -163,6 +165,10 @@ const App = () => {
     <main className="min-h-screen bg-gradient-to-b from-slate-100 to-slate-200 px-4 py-8 sm:py-12">
       <TopNav onNavigate={handleNavigate} activeView={state.step} />
 
+{state.step === 'intro' && (
+  <IntroPage onContinue={() => handleNavigate('home')} />
+)}
+
       {state.step === 'home' && <HomePage onStart={handleStart} />}
 
       {state.step === 'evaluation' && (
@@ -202,3 +208,4 @@ const App = () => {
 };
 
 export default App;
+
