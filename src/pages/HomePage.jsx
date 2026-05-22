@@ -1,107 +1,77 @@
 import { useState } from 'react';
 
 const HomePage = ({ onStart }) => {
-  const [step, setStep] = useState(1);
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
-  const handleProceed = () => {
-    setStep(2);
-  };
-
-  const handleConfirm = () => {
-    if (acceptedTerms) {
-      onStart();
-    }
-  };
-
-  const handleBack = () => {
-    setStep(1);
-  };
-
   return (
-    <div className="mx-auto max-w-3xl rounded-2xl bg-white p-6 shadow-lg sm:p-10">
-      {step === 1 ? (
-        <>
-          <h1 className="mb-4 text-3xl font-bold text-slate-900 sm:text-4xl">
-            Evaluación de tratamiento de datos personales
+    <div className="mx-auto max-w-6xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+      <div className="grid lg:grid-cols-[1.1fr_0.9fr]">
+        <section className="p-6 sm:p-10">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-700">
+            Instrumento de evaluacion
+          </p>
+          <h1 className="mt-3 max-w-3xl text-3xl font-bold leading-tight text-slate-950 sm:text-4xl">
+            Determina si el tratamiento de datos personales califica como gran escala
           </h1>
+          <p className="mt-5 max-w-2xl text-sm leading-6 text-slate-600">
+            El flujo conserva los criterios de calificacion directa y puntaje ponderado, con
+            evidencia exportable para soporte interno.
+          </p>
 
-          <div className="mb-6 space-y-4">
-            <p className="text-slate-700">
-              Esta herramienta te ayuda a evaluar si el tratamiento de datos personales en tu organización cumple con los requisitos legales aplicables.
-            </p>
-
-            <p className="text-sm text-slate-600">
-              A través de un cuestionario estructurado, obtendrás:
-            </p>
-
-            <ul className="list-inside space-y-2 text-sm text-slate-600">
-              <li>✓ Evaluación de cumplimiento normativo</li>
-              <li>✓ Identificación de áreas de mejora</li>
-              <li>✓ Reporte descargable en PDF</li>
-              <li>✓ Historial de evaluaciones anteriores</li>
-            </ul>
+          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+            {[
+              ['01', 'Datos de organizacion'],
+              ['02', 'Evaluacion por criterios'],
+              ['03', 'Resultado y reporte'],
+            ].map(([number, label]) => (
+              <div key={number} className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <p className="text-xs font-bold text-cyan-700">{number}</p>
+                <p className="mt-2 text-sm font-semibold text-slate-900">{label}</p>
+              </div>
+            ))}
           </div>
 
-          <button
-            type="button"
-            onClick={handleProceed}
-            className="rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700"
-          >
-            Siguiente
-          </button>
-        </>
-      ) : (
-        <>
-          <h2 className="mb-4 text-2xl font-bold text-slate-900">Antes de comenzar</h2>
-
-          <div className="mb-6 space-y-4">
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-              <p className="text-sm font-semibold text-amber-900 mb-2">Nota legal importante</p>
-              <p className="text-sm text-amber-800">
-                Esta herramienta es informativa y no reemplaza asesoría legal especializada.
-                Verifica siempre el contexto normativo aplicable en tu jurisdicción.
-              </p>
-            </div>
-
-            <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
-              <p className="text-sm text-blue-800">
-                La evaluación tardará aproximadamente 10-15 minutos. Asegúrate de tener información relevante a mano antes de proceder.
-              </p>
-            </div>
-          </div>
-
-          <label className="mb-6 flex items-start gap-3 cursor-pointer">
+          <label className="mt-8 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
             <input
               type="checkbox"
               checked={acceptedTerms}
-              onChange={(e) => setAcceptedTerms(e.target.checked)}
-              className="h-5 w-5 mt-0.5 rounded border-slate-300"
+              onChange={(event) => setAcceptedTerms(event.target.checked)}
+              className="mt-0.5 h-5 w-5 rounded border-slate-300 text-cyan-700"
             />
-            <span className="text-sm text-slate-700">
-              Entiendo que esta es una herramienta informativa y he leído la nota legal
+            <span className="text-sm leading-6 text-slate-700">
+              Entiendo que esta herramienta es informativa y no reemplaza asesoria legal
+              especializada.
             </span>
           </label>
 
-          <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={handleBack}
-              className="rounded-xl border border-slate-300 px-5 py-3 font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              Atrás
-            </button>
-            <button
-              type="button"
-              onClick={handleConfirm}
-              disabled={!acceptedTerms}
-              className="rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Comenzar evaluación
-            </button>
+          <button
+            type="button"
+            onClick={onStart}
+            disabled={!acceptedTerms}
+            className="mt-6 rounded-xl bg-slate-950 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-slate-200 transition hover:bg-cyan-700 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Iniciar evaluacion
+          </button>
+        </section>
+
+        <aside className="border-t border-slate-200 bg-slate-950 p-6 text-white sm:p-10 lg:border-l lg:border-t-0">
+          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-200">
+            Alcance del reporte
+          </p>
+          <div className="mt-6 space-y-4">
+            {[
+              'Resultado destacado de calificacion',
+              'Resumen de puntaje y umbral',
+              'Tabla de respuestas seleccionadas',
+              'Datos corporativos trazables',
+            ].map((item) => (
+              <div key={item} className="rounded-xl border border-white/10 bg-white/5 p-4">
+                <p className="text-sm font-semibold text-slate-100">{item}</p>
+              </div>
+            ))}
           </div>
-        </>
-      )}
+        </aside>
+      </div>
     </div>
   );
 };

@@ -16,66 +16,77 @@ const EvaluationPage = ({
   const score = useMemo(() => calculateScore(answers), [answers]);
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8 rounded-2xl bg-white p-6 shadow-lg sm:p-10">
-
-      {/* PROGRESS */}
+    <div className="mx-auto max-w-6xl space-y-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-10">
       <ProgressBar currentStep={2} totalSteps={3} />
 
-      {/* DIRECT QUALIFICATION */}
       <section>
-        <h2 className="mb-2 text-xl font-bold text-slate-900">
-          ¿Aplica alguna de estas condiciones?
-        </h2>
+        <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-cyan-700">
+              Criterios directos
+            </p>
+            <h2 className="mt-2 text-2xl font-bold text-slate-950">
+              Condiciones que califican de forma inmediata
+            </h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+              Selecciona las condiciones aplicables al tratamiento analizado.
+            </p>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700">
+            {directSelections.length} seleccionada(s)
+          </div>
+        </div>
 
-        <p className="mb-4 text-sm text-slate-600">
-          Seleccione si su tratamiento cumple alguna de estas características.
-        </p>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {(Array.isArray(directOptions) ? directOptions : []).map((option) => {
             const isSelected = directSelections.includes(option.id);
-            console.log("directOptions:", directOptions);
+
             return (
-              <div
+              <button
                 key={option.id}
+                type="button"
                 onClick={() => onToggleDirect(option.id)}
-                className={`rounded-xl border p-4 cursor-pointer transition-all duration-200 ${
+                className={`rounded-xl border p-4 text-left transition-all duration-200 ${
                   isSelected
-                    ? "border-red-500 bg-red-50 shadow-md"
-                    : "border-slate-200 bg-white hover:bg-slate-100"
+                    ? 'border-cyan-500 bg-cyan-50 shadow-md shadow-cyan-900/10'
+                    : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
                 }`}
               >
                 <div className="flex items-start gap-3">
-                  <span className="text-2xl">{option.icon}</span>
-
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-950 text-sm font-black text-white">
+                    {option.title.slice(0, 2).toUpperCase()}
+                  </span>
                   <div>
-                    <p className="text-sm font-semibold text-slate-800">
-                      {option.title}
-                    </p>
-
-                    <p className="text-xs text-slate-500 mt-1">
-                      {option.description}
-                    </p>
+                    <p className="text-sm font-bold text-slate-900">{option.title}</p>
+                    <p className="mt-1 text-xs leading-5 text-slate-500">{option.description}</p>
                   </div>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>
       </section>
 
-      {/* SCORING */}
       <section>
-        <h2 className="mb-2 text-xl font-bold text-slate-900">
-          Evaluación por puntaje
-        </h2>
-
-        <p className="mb-4 text-sm text-slate-600">
-          Umbral actual: <span className="font-semibold">{SCORE_THRESHOLD}</span> puntos.
-        </p>
-
-        <div className="mb-6 rounded-xl bg-blue-50 p-4 text-sm font-semibold text-blue-700 shadow-sm">
-          Puntaje actual: {score.toFixed(1)}
+        <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-700">
+              Evaluacion por puntaje
+            </p>
+            <h2 className="mt-2 text-2xl font-bold text-slate-950">
+              Matriz ponderada de criterios
+            </h2>
+            <p className="mt-2 text-sm text-slate-600">
+              Umbral actual: <span className="font-bold text-slate-950">{SCORE_THRESHOLD}</span>{' '}
+              puntos.
+            </p>
+          </div>
+          <div className="rounded-xl bg-slate-950 px-5 py-4 text-white shadow-lg shadow-slate-200">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-cyan-200">
+              Puntaje actual
+            </p>
+            <p className="mt-1 text-2xl font-black">{score.toFixed(1)}</p>
+          </div>
         </div>
 
         <div className="space-y-4">
@@ -90,12 +101,11 @@ const EvaluationPage = ({
         </div>
       </section>
 
-      {/* BUTTON */}
       <div className="flex justify-end">
         <button
           type="button"
           onClick={() => onEvaluate(score)}
-          className="rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
+          className="rounded-xl bg-slate-950 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-slate-200 transition hover:bg-cyan-700"
         >
           Ver resultado
         </button>

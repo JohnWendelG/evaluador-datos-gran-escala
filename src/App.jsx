@@ -1,23 +1,32 @@
 import { useMemo, useState } from 'react';
 import TopNav from './components/TopNav';
+import Toast from './components/Toast';
 import { SCORE_THRESHOLD, defaultAdminConfig } from './data/evaluationData';
 import AdminPage from './pages/AdminPage';
 import EvaluationPage from './pages/EvaluationPage';
 import HistoryPage from './pages/HistoryPage';
 import HomePage from './pages/HomePage';
 import IntroPage from './pages/IntroPage';
+import OrganizationFormPage from './pages/OrganizationFormPage';
 import ResultPage from './pages/ResultPage';
+import RoleSelectionPage from './pages/RoleSelectionPage';
 import { qualifiesByScore } from './utils/evaluation';
 import { exportEvaluationToPdf } from './utils/pdf';
 import {
+  clearOrganizationProfile,
+  clearUserRole,
   loadAdminConfig,
   loadEvaluationHistory,
+  loadOrganizationProfile,
+  loadUserRole,
   saveAdminConfig,
   saveEvaluationEvidence,
+  saveOrganizationProfile,
+  saveUserRole,
 } from './utils/storage';
 
 const initialState = {
-  step: 'intro',
+  step: 'role-selection',
   directSelections: [],
   answers: {},
   score: 0,
@@ -25,35 +34,103 @@ const initialState = {
   lastEvaluation: null,
 };
 
+const handleLogoutRole = () => {
+  clearUserRole();
+  setRole(null);
+  setState(initialState);
+};
+
 const App = () => {
-  const [config, setConfig] = useState(defaultAdminConfig);
+  const [config, setConfig] = useState(() => loadAdminConfig(defaultAdminConfig));
   const [history, setHistory] = useState(() => loadEvaluationHistory());
+  const [role, setRole] = useState(() => loadUserRole());
+  const [organizationProfile, setOrganizationProfile] = useState(() => loadOrganizationProfile());
+  const [toast, setToast] = useState(null);
   const [state, setState] = useState(initialState);
+
+  const handleLogoutRole = () => {
+    clearUserRole();
+    localStorage.removeItem('gran_escala_user_role');
+
+    setRole(null);
+    setState({
+      step: 'role-selection',
+      directSelections: [],
+      answers: {},
+      score: 0,
+      result: null,
+      lastEvaluation: null,
+    });
+  };
 
   const hasDirectQualification = useMemo(
     () => state.directSelections.length > 0,
     [state.directSelections],
   );
 
+  const canAccessStep = (step) => {
+    if (step === 'history' || step === 'admin') return role === 'admin';
+    if (step === 'result') return Boolean(state.lastEvaluation);
+    return true;
+  };
+
   const handleNavigate = (step) => {
-    setState((prev) => ({ ...prev, step }));
+  if (!canAccessStep(step)) return;
+
+  if (step === 'organization') {
+    clearOrganizationProfile();
+    setOrganizationProfile(null);
+
+    setState((prev) => ({
+      ...prev,
+      step: 'organization',
+      directSelections: [],
+      answers: {},
+      score: 0,
+      result: null,
+      lastEvaluation: null,
+    }));
+
+    return;
+  }
+
+  setState((prev) => ({ ...prev, step }));
+};
+
+  const handleSelectRole = (nextRole) => {
+    saveUserRole(nextRole);
+    setRole(nextRole);
+    setState((prev) => ({ ...prev, step: 'intro' }));
   };
 
   const handleStart = () => {
-    setState((prev) => ({ ...prev, step: 'evaluation' }));
+    setState((prev) => ({ ...prev, step: 'organization' }));
+  };
+
+  const handleOrganizationSubmit = (profile) => {
+    saveOrganizationProfile(profile);
+    setOrganizationProfile(profile);
+    setState((prev) => ({
+      ...prev,
+      directSelections: [],
+      answers: {},
+      score: 0,
+      result: null,
+      step: 'evaluation',
+    }));
   };
 
   const handleToggleDirect = (optionId) => {
-  setState((prev) => {
-    const isSelected = prev.directSelections.includes(optionId);
+    setState((prev) => {
+      const isSelected = prev.directSelections.includes(optionId);
 
-    const nextSelections = isSelected
-      ? prev.directSelections.filter((item) => item !== optionId)
-      : [...prev.directSelections, optionId];
+      const nextSelections = isSelected
+        ? prev.directSelections.filter((item) => item !== optionId)
+        : [...prev.directSelections, optionId];
 
-    return { ...prev, directSelections: nextSelections };
-  });
-};
+      return { ...prev, directSelections: nextSelections };
+    });
+  };
 
   const handleAnswerChange = (questionId, points) => {
     setState((prev) => ({
@@ -73,6 +150,7 @@ const App = () => {
     resultLabel: resultCode === 'qualified' ? 'Califica como gran escala' : 'No califica',
     directSelections: state.directSelections,
     answers: state.answers,
+    organization: organizationProfile,
     answersSummary: config.scoringQuestions.map((question) => {
       const selectedPoints = state.answers[question.id];
       const selectedOption = question.options.find((option) => option.points === selectedPoints);
@@ -107,6 +185,8 @@ const App = () => {
     if (!state.lastEvaluation) return;
     const nextHistory = saveEvaluationEvidence(state.lastEvaluation);
     setHistory(nextHistory);
+    setToast('Evidencia guardada correctamente');
+    window.setTimeout(() => setToast(null), 3200);
   };
 
   const handleExportPdf = () => {
@@ -118,7 +198,11 @@ const App = () => {
   };
 
   const handleRestart = () => {
-    setState(initialState);
+    setState((prev) => ({
+      ...initialState,
+      step: 'home',
+      lastEvaluation: prev.lastEvaluation,
+    }));
   };
 
   const handleUpdateQuestionField = (questionIndex, field, value) => {
@@ -162,14 +246,33 @@ const App = () => {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-slate-100 to-slate-200 px-4 py-8 sm:py-12">
-      <TopNav onNavigate={handleNavigate} activeView={state.step} />
+    <main className="min-h-screen bg-slate-100 px-4 py-8 sm:py-12">
+      <Toast message={toast} visible={Boolean(toast)} />
 
-{state.step === 'intro' && (
-  <IntroPage onContinue={() => handleNavigate('home')} />
-)}
+      {state.step !== 'role-selection' && (
+       <TopNav
+        onNavigate={handleNavigate}
+        activeView={state.step}
+        role={role}
+        hasCurrentResult={Boolean(state.lastEvaluation)}
+        onLogoutRole={handleLogoutRole}
+      />
+      )}
+
+      {state.step === 'role-selection' && <RoleSelectionPage onSelectRole={handleSelectRole} />}
+
+      {state.step === 'intro' && (
+        <IntroPage role={role} onContinue={() => handleNavigate('home')} />
+      )}
 
       {state.step === 'home' && <HomePage onStart={handleStart} />}
+
+      {state.step === 'organization' && (
+        <OrganizationFormPage
+          initialProfile={organizationProfile}
+          onSubmit={handleOrganizationSubmit}
+        />
+      )}
 
       {state.step === 'evaluation' && (
         <EvaluationPage
@@ -187,6 +290,7 @@ const App = () => {
         <ResultPage
           result={state.result}
           score={state.score}
+          evaluation={state.lastEvaluation}
           onSaveEvidence={handleSaveEvidence}
           onExportPdf={handleExportPdf}
           onRestart={handleRestart}

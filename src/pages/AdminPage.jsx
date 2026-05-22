@@ -1,33 +1,47 @@
 const AdminPage = ({ config, onUpdateQuestionField, onUpdateOptionField, onSave }) => (
-  <div className="mx-auto max-w-4xl space-y-6 rounded-2xl bg-white p-6 shadow-lg sm:p-10">
-    <h2 className="text-2xl font-bold text-slate-900">Panel admin: editar preguntas</h2>
-    <p className="text-sm text-slate-600">
-      Modifica textos y puntajes. Los cambios se guardan en el navegador (localStorage).
-    </p>
+  <div className="mx-auto max-w-6xl space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-10">
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div>
+        <p className="text-sm font-semibold uppercase tracking-[0.18em] text-indigo-700">
+          Panel administrador
+        </p>
+        <h2 className="mt-2 text-2xl font-bold text-slate-950">Editar matriz de puntaje</h2>
+        <p className="mt-2 text-sm text-slate-600">
+          Modifica textos y puntajes. Los cambios se guardan en el navegador.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={onSave}
+        className="rounded-xl bg-slate-950 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-slate-200 transition hover:bg-indigo-700"
+      >
+        Guardar configuracion
+      </button>
+    </div>
 
     <div className="space-y-4">
       {config.scoringQuestions.map((question, questionIndex) => (
-        <section key={question.id} className="rounded-xl border border-slate-200 p-4">
-          <label className="mb-2 block text-sm font-semibold">Pregunta</label>
+        <section key={question.id} className="rounded-2xl border border-slate-200 p-5">
+          <label className="mb-2 block text-sm font-bold text-slate-900">Pregunta</label>
           <input
             type="text"
             value={question.label}
             onChange={(event) =>
               onUpdateQuestionField(questionIndex, 'label', event.target.value)
             }
-            className="mb-4 w-full rounded-lg border border-slate-300 px-3 py-2"
+            className="mb-4 w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
           />
 
-          <div className="space-y-2">
+          <div className="grid gap-3">
             {question.options.map((option, optionIndex) => (
-              <div key={`${question.id}-${optionIndex}`} className="grid gap-2 sm:grid-cols-2">
+              <div key={`${question.id}-${optionIndex}`} className="grid gap-3 sm:grid-cols-[1fr_160px]">
                 <input
                   type="text"
                   value={option.label}
                   onChange={(event) =>
                     onUpdateOptionField(questionIndex, optionIndex, 'label', event.target.value)
                   }
-                  className="rounded-lg border border-slate-300 px-3 py-2"
+                  className="rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
                 />
                 <input
                   type="number"
@@ -36,7 +50,7 @@ const AdminPage = ({ config, onUpdateQuestionField, onUpdateOptionField, onSave 
                   onChange={(event) =>
                     onUpdateOptionField(questionIndex, optionIndex, 'points', Number(event.target.value))
                   }
-                  className="rounded-lg border border-slate-300 px-3 py-2"
+                  className="rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100"
                 />
               </div>
             ))}
@@ -44,14 +58,6 @@ const AdminPage = ({ config, onUpdateQuestionField, onUpdateOptionField, onSave 
         </section>
       ))}
     </div>
-
-    <button
-      type="button"
-      onClick={onSave}
-      className="rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white hover:bg-blue-700"
-    >
-      Guardar configuración
-    </button>
   </div>
 );
 

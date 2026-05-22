@@ -1,74 +1,64 @@
-// Configuración base (versión 1) para evaluación de gran escala.
+// Configuracion base para evaluacion de gran escala.
 export const defaultDirectQualificationOptions = [
   {
     id: 'salud',
     title: 'Datos de salud',
-    description: 'Historial médico, diagnósticos o información clínica',
-    icon: '🧬',
+    description: 'Historial medico, diagnosticos o informacion clinica',
   },
   {
     id: 'perfilamiento',
     title: 'Perfilamiento automatizado',
     description: 'Decisiones automatizadas basadas en comportamiento',
-    icon: '🤖',
   },
   {
     id: 'nuevo',
     title: 'Perfilamiento avanzado',
     description: 'Decisiones automatizadas basadas en comportamiento',
-    icon: 'Q',
   },
   {
     id: 'video',
     title: 'Videovigilancia',
-    description: 'Uso de cámaras para monitoreo continuo',
-    icon: '📹',
+    description: 'Uso de camaras para monitoreo continuo',
   },
   {
     id: 'biometricos',
-    title: 'Biométricos o geolocalización',
-    description: 'Huella, rostro o ubicación en tiempo real',
-    icon: '📍',
+    title: 'Biometricos o geolocalizacion',
+    description: 'Huella, rostro o ubicacion en tiempo real',
   },
   {
     id: 'menores',
     title: 'Datos de menores',
-    description: 'Información de niños o adolescentes',
-    icon: '👶',
+    description: 'Informacion de ninos o adolescentes',
   },
   {
     id: 'financiero',
-    title: 'Información financiera',
-    description: 'Datos bancarios, créditos o ingresos',
-    icon: '💳',
+    title: 'Informacion financiera',
+    description: 'Datos bancarios, creditos o ingresos',
   },
   {
     id: 'transferencias',
-    title: 'Transferencias sistemáticas',
-    description: 'Envío recurrente de datos a terceros',
-    icon: '🔄',
+    title: 'Transferencias sistematicas',
+    description: 'Envio recurrente de datos a terceros',
   },
   {
     id: 'telecom',
     title: 'Telecomunicaciones',
-    description: 'Operadores o gestión masiva de comunicaciones',
-    icon: '📡',
+    description: 'Operadores o gestion masiva de comunicaciones',
   },
   {
     id: 'educacion',
     title: 'Instituciones educativas',
     description: 'Tratamiento de datos de estudiantes',
-    icon: '🎓',
   },
 ];
 
 export const defaultScoringQuestions = [
   {
     id: 'titulares',
-    label: 'Número de titulares',
+    label: 'Numero de titulares',
     options: [
       { label: '<10k', points: 1 },
-      { label: '10k–100k', points: 2 },
+      { label: '10k-100k', points: 2 },
       { label: '>100k', points: 4 },
     ],
   },
@@ -77,18 +67,18 @@ export const defaultScoringQuestions = [
     label: 'Volumen de datos',
     options: [
       { label: 'hasta 10', points: 0.5 },
-      { label: '11–30', points: 1 },
-      { label: '31–100', points: 2 },
+      { label: '11-30', points: 1 },
+      { label: '31-100', points: 2 },
       { label: '>100', points: 3 },
     ],
   },
   {
     id: 'categoria',
-    label: 'Categoría de datos',
+    label: 'Categoria de datos',
     options: [
-      { label: 'básicos', points: 0.5 },
-      { label: '1 categoría especial', points: 2 },
-      { label: 'múltiples', points: 3 },
+      { label: 'basicos', points: 0.5 },
+      { label: '1 categoria especial', points: 2 },
+      { label: 'multiples', points: 3 },
     ],
   },
   {
@@ -96,7 +86,7 @@ export const defaultScoringQuestions = [
     label: 'Frecuencia',
     options: [
       { label: 'puntual', points: 0.5 },
-      { label: 'periódica', points: 1 },
+      { label: 'periodica', points: 1 },
       { label: 'continua', points: 2 },
     ],
   },
