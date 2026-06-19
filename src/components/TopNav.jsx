@@ -23,7 +23,7 @@ const TopNav = ({ onNavigate, activeView, role, hasCurrentResult, onLogoutRole }
           <span className="hidden text-xs font-black text-slate-950">LG</span>
         </div>
         <div className="hidden sm:block">
-          <p className="text-sm font-bold text-slate-950">Evaluador Gran Escala</p>
+          <p className="text-sm font-bold text-slate-950">Evaluador de Riesgo SPDP</p>
           <p className="text-xs text-slate-500">
             {role === 'admin' ? 'Administrador' : 'Usuario normal'}
           </p>

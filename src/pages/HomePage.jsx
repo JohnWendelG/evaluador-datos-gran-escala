@@ -11,11 +11,11 @@ const HomePage = ({ onStart }) => {
             Instrumento de evaluacion
           </p>
           <h1 className="mt-3 max-w-3xl text-3xl font-bold leading-tight text-slate-950 sm:text-4xl">
-            Determina si el tratamiento de datos personales califica como gran escala
+            Evaluador de Riesgo de Supervision por la SPDP
           </h1>
           <p className="mt-5 max-w-2xl text-sm leading-6 text-slate-600">
-            El flujo conserva los criterios de calificacion directa y puntaje ponderado, con
-            evidencia exportable para soporte interno.
+            Herramienta orientativa para identificar exposicion regulatoria en proteccion de datos
+            personales, con evidencia exportable para soporte interno.
           </p>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
@@ -60,10 +60,10 @@ const HomePage = ({ onStart }) => {
           </p>
           <div className="mt-6 space-y-4">
             {[
-              'Resultado destacado de calificacion',
-              'Resumen de puntaje y umbral',
+              'Nivel de riesgo de supervision',
+              'Puntaje y descripcion orientativa',
               'Tabla de respuestas seleccionadas',
-              'Datos corporativos trazables',
+              'Factores de atencion regulatoria',
             ].map((item) => (
               <div key={item} className="rounded-xl border border-white/10 bg-white/5 p-4">
                 <p className="text-sm font-semibold text-slate-100">{item}</p>

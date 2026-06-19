@@ -7,11 +7,12 @@ export default function IntroPage({ role, onContinue }) {
             Aviso preliminar
           </p>
           <h1 className="mt-2 text-3xl font-bold text-slate-950">
-            Evaluacion orientativa de tratamiento a gran escala
+            Evaluacion orientativa de riesgo de supervision
           </h1>
           <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-600">
-            Esta herramienta organiza criterios de analisis para apoyar decisiones internas de
-            cumplimiento. El resultado no constituye opinion legal vinculante.
+            Esta herramienta organiza factores de atencion regulatoria para apoyar decisiones
+            internas de cumplimiento. No predice una fiscalizacion ni constituye opinion legal
+            vinculante.
           </p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm">

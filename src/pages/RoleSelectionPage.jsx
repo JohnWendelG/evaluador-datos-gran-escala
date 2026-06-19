@@ -90,14 +90,14 @@ const RoleSelectionPage = ({ onSelectRole }) => {
               <span className="hidden text-lg font-black text-slate-950">LG</span>
             </div>
             <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-cyan-200">
-              Evaluador compliance
+              Herramienta de compliance
             </p>
             <h1 className="text-3xl font-bold leading-tight sm:text-4xl">
-              Tratamiento de datos personales a gran escala
+              Evaluador de Riesgo de Supervision por la SPDP
             </h1>
             <p className="mt-5 text-sm leading-6 text-slate-300">
-              Accede al cuestionario, conserva evidencia y administra criterios de evaluacion segun
-              el perfil de trabajo autorizado.
+              Identifica de forma orientativa factores de exposicion regulatoria en proteccion de
+              datos personales.
             </p>
           </div>
 

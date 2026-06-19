@@ -1,3 +1,5 @@
+import { MODEL_VERSION } from '../data/evaluationData';
+
 const STORAGE_KEYS = {
   ADMIN_CONFIG: 'gran_escala_admin_config',
   EVIDENCE_HISTORY: 'gran_escala_evidence_history',
@@ -11,7 +13,9 @@ export const loadAdminConfig = (fallbackConfig) => {
     if (!raw) return fallbackConfig;
 
     const parsed = JSON.parse(raw);
-    if (!parsed?.scoringQuestions || !parsed?.directOptions) return fallbackConfig;
+    if (parsed?.modelVersion !== MODEL_VERSION || !Array.isArray(parsed?.scoringQuestions)) {
+      return fallbackConfig;
+    }
 
     return {
       ...fallbackConfig,

@@ -43,7 +43,7 @@ const OrganizationFormPage = ({ initialProfile, onSubmit }) => {
           Registro previo a la evaluacion
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
-          Esta informacion se asociara al resultado, al historial y al reporte PDF.
+          Esta informacion se asociara al resultado orientativo, al historial y al reporte PDF.
         </p>
       </div>
 

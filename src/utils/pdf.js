@@ -1,135 +1,88 @@
 import { jsPDF } from 'jspdf';
 
 const LOGO_PATH = '/assets/logo-consulegis.png';
-
 const COLORS = {
-  navy: [15, 23, 42],
-  cyan: [8, 145, 178],
-  indigo: [79, 70, 229],
-  slate: [71, 85, 105],
-  lightSlate: [241, 245, 249],
-  border: [203, 213, 225],
-  emerald: [5, 150, 105],
-  rose: [225, 29, 72],
-  white: [255, 255, 255],
+  navy: [15, 23, 42], cyan: [8, 145, 178], slate: [71, 85, 105],
+  light: [241, 245, 249], border: [203, 213, 225], white: [255, 255, 255],
+  low: [5, 150, 105], medium: [217, 119, 6], high: [234, 88, 12], critical: [225, 29, 72],
 };
+const PAGE = { width: 210, height: 297, margin: 14, contentBottom: 278 };
 
-const page = {
-  width: 210,
-  height: 297,
-  margin: 14,
-};
+const loadImageAsDataUrl = (src) => new Promise((resolve) => {
+  const image = new Image();
+  image.onload = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext('2d');
+    if (!context) return resolve(null);
+    context.drawImage(image, 0, 0);
+    return resolve({ dataUrl: canvas.toDataURL('image/png'), width: image.naturalWidth, height: image.naturalHeight });
+  };
+  image.onerror = () => resolve(null);
+  image.src = src;
+});
 
-const loadImageAsDataUrl = (src) =>
-  new Promise((resolve) => {
-    const image = new Image();
-    image.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = image.naturalWidth;
-      canvas.height = image.naturalHeight;
-
-      const context = canvas.getContext('2d');
-      if (!context) {
-        resolve(null);
-        return;
-      }
-
-      context.drawImage(image, 0, 0);
-      resolve({
-        dataUrl: canvas.toDataURL('image/png'),
-        width: image.naturalWidth,
-        height: image.naturalHeight,
-      });
-    };
-    image.onerror = () => resolve(null);
-    image.src = src;
-  });
-
-const addLogoOrFallback = (doc, logo) => {
+const addLogo = (doc, logo) => {
   doc.setFillColor(...COLORS.white);
-  doc.roundedRect(page.margin, 8, 30, 18, 2, 2, 'F');
-
-  if (logo?.dataUrl && logo.width > 0 && logo.height > 0) {
+  doc.roundedRect(PAGE.margin, 8, 30, 18, 2, 2, 'F');
+  if (logo?.dataUrl) {
+    const ratio = Math.min(26 / logo.width, 14 / logo.height);
+    const width = logo.width * ratio;
+    const height = logo.height * ratio;
     try {
-      const maxWidth = 26;
-      const maxHeight = 14;
-      const ratio = Math.min(maxWidth / logo.width, maxHeight / logo.height);
-      const width = logo.width * ratio;
-      const height = logo.height * ratio;
-
-      doc.addImage(
-        logo.dataUrl,
-        'PNG',
-        page.margin + 2 + (maxWidth - width) / 2,
-        10 + (maxHeight - height) / 2,
-        width,
-        height,
-      );
+      doc.addImage(logo.dataUrl, 'PNG', PAGE.margin + 2 + (26 - width) / 2, 10 + (14 - height) / 2, width, height);
       return;
-    } catch {
-      // Continue with initials if jsPDF cannot process the image data.
-    }
+    } catch { /* Use fallback initials. */ }
   }
-
   doc.setTextColor(...COLORS.navy);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
-  doc.text('LG', page.margin + 10, 20);
+  doc.text('LG', PAGE.margin + 10, 20);
 };
 
 const addHeader = (doc, evaluation, logo) => {
   doc.setFillColor(...COLORS.navy);
-  doc.rect(0, 0, page.width, 34, 'F');
-
-  addLogoOrFallback(doc, logo);
-
+  doc.rect(0, 0, PAGE.width, 34, 'F');
+  addLogo(doc, logo);
   doc.setTextColor(...COLORS.white);
-  doc.setFontSize(15);
-  doc.text('Reporte corporativo de evaluacion', 48, 15);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.text('Reporte de Evaluacion de Riesgo', 48, 14);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
-  doc.text('Tratamiento de datos personales a gran escala', 48, 22);
-
-  doc.setFont('helvetica', 'bold');
+  doc.text('de Supervision SPDP', 48, 21);
   doc.setFontSize(8);
-  doc.text(new Date(evaluation.createdAt).toLocaleString(), 150, 15);
-  doc.setFont('helvetica', 'normal');
-  doc.text(`ID: ${evaluation.id}`, 150, 22);
+  doc.text(new Date(evaluation.createdAt).toLocaleString(), 150, 14);
+  doc.text(`ID: ${evaluation.id}`, 150, 21);
 };
 
 const addFooter = (doc) => {
-  const pageCount = doc.getNumberOfPages();
-
-  for (let i = 1; i <= pageCount; i += 1) {
-    doc.setPage(i);
+  const count = doc.getNumberOfPages();
+  for (let pageNumber = 1; pageNumber <= count; pageNumber += 1) {
+    doc.setPage(pageNumber);
     doc.setDrawColor(...COLORS.border);
-    doc.line(page.margin, 284, page.width - page.margin, 284);
+    doc.line(PAGE.margin, 284, PAGE.width - PAGE.margin, 284);
     doc.setTextColor(...COLORS.slate);
     doc.setFontSize(8);
-    doc.text('Documento generado como soporte interno de cumplimiento.', page.margin, 290);
-    doc.text(`Pagina ${i} de ${pageCount}`, 178, 290);
+    doc.text('Documento orientativo para soporte interno de cumplimiento.', PAGE.margin, 290);
+    doc.text(`Pagina ${pageNumber} de ${count}`, 178, 290);
   }
 };
 
-const ensureSpace = (doc, y, needed, evaluation, logo) => {
-  if (y + needed <= 276) return y;
-
+const ensureSpace = (doc, y, height, evaluation, logo) => {
+  if (y + height <= PAGE.contentBottom) return y;
   doc.addPage();
   addHeader(doc, evaluation, logo);
-  return 46;
+  return 44;
 };
 
-const card = (doc, x, y, w, h, title, value, color = COLORS.navy) => {
-  doc.setFillColor(...COLORS.lightSlate);
-  doc.setDrawColor(...COLORS.border);
-  doc.roundedRect(x, y, w, h, 3, 3, 'FD');
-  doc.setTextColor(...COLORS.slate);
+const sectionTitle = (doc, title, y) => {
+  doc.setTextColor(...COLORS.navy);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8);
-  doc.text(title.toUpperCase(), x + 5, y + 9);
-  doc.setTextColor(...color);
-  doc.setFontSize(15);
-  doc.text(String(value), x + 5, y + 20);
+  doc.setFontSize(12);
+  doc.text(title, PAGE.margin, y);
+  doc.setDrawColor(...COLORS.cyan);
+  doc.line(PAGE.margin, y + 3, 62, y + 3);
 };
 
 const labelValue = (doc, label, value, x, y, width = 80) => {
@@ -139,134 +92,105 @@ const labelValue = (doc, label, value, x, y, width = 80) => {
   doc.text(label.toUpperCase(), x, y);
   doc.setTextColor(...COLORS.navy);
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(10);
+  doc.setFontSize(9);
   doc.text(doc.splitTextToSize(value || '-', width), x, y + 6);
 };
 
-const sectionTitle = (doc, title, y) => {
-  doc.setTextColor(...COLORS.navy);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(13);
-  doc.text(title, page.margin, y);
-  doc.setDrawColor(...COLORS.cyan);
-  doc.setLineWidth(0.8);
-  doc.line(page.margin, y + 3, 58, y + 3);
-};
-
-export const exportEvaluationToPdf = async ({ evaluation, threshold }) => {
+export const exportEvaluationToPdf = async ({ evaluation }) => {
   const doc = new jsPDF();
   const logo = await loadImageAsDataUrl(LOGO_PATH);
   const organization = evaluation.organization ?? {};
-  const isQualified = evaluation.resultCode === 'qualified';
-  const resultColor = isQualified ? COLORS.emerald : COLORS.rose;
-
+  const riskColor = COLORS[evaluation.riskLevel] ?? COLORS.low;
   addHeader(doc, evaluation, logo);
 
-  let y = 46;
+  let y = 45;
   sectionTitle(doc, 'Resumen ejecutivo', y);
   y += 9;
-
-  doc.setFillColor(...resultColor);
-  doc.roundedRect(page.margin, y, page.width - page.margin * 2, 28, 3, 3, 'F');
+  const descriptionLines = doc.splitTextToSize(evaluation.riskDescription || '-', 170);
+  const summaryHeight = 25 + descriptionLines.length * 4;
+  doc.setFillColor(...riskColor);
+  doc.roundedRect(PAGE.margin, y, PAGE.width - PAGE.margin * 2, summaryHeight, 3, 3, 'F');
   doc.setTextColor(...COLORS.white);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
-  doc.text(evaluation.resultLabel, page.margin + 6, y + 12);
+  doc.text(evaluation.riskLabel, PAGE.margin + 6, y + 11);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
-  doc.text('Resultado destacado del analisis de gran escala', page.margin + 6, y + 20);
-  y += 38;
+  doc.text(descriptionLines, PAGE.margin + 6, y + 19);
+  y += summaryHeight + 7;
 
-  card(doc, page.margin, y, 56, 28, 'Puntaje', evaluation.score.toFixed(1), COLORS.indigo);
-  card(doc, 77, y, 56, 28, 'Umbral', threshold, COLORS.cyan);
-  card(
-    doc,
-    140,
-    y,
-    56,
-    28,
-    'Directas',
-    evaluation.directSelections.length,
-    resultColor,
-  );
-  y += 42;
+  doc.setFillColor(...COLORS.light);
+  doc.setDrawColor(...COLORS.border);
+  doc.roundedRect(PAGE.margin, y, 86, 22, 3, 3, 'FD');
+  doc.roundedRect(110, y, 86, 22, 3, 3, 'FD');
+  labelValue(doc, 'Puntaje total', `${evaluation.score} / ${evaluation.maxScore}`, PAGE.margin + 5, y + 7, 75);
+  labelValue(doc, 'Nivel de riesgo', evaluation.riskLabel, 115, y + 7, 75);
+  y += 34;
 
   sectionTitle(doc, 'Datos de organizacion', y);
   y += 10;
-  labelValue(doc, 'Organizacion', organization.organizationName, page.margin, y, 82);
+  labelValue(doc, 'Organizacion', organization.organizationName, PAGE.margin, y, 82);
   labelValue(doc, 'Responsable', organization.responsibleName, 112, y, 82);
-  y += 20;
-  labelValue(doc, 'Correo', organization.email, page.margin, y, 82);
+  y += 18;
+  labelValue(doc, 'Correo', organization.email, PAGE.margin, y, 82);
   labelValue(doc, 'Cargo', organization.position, 112, y, 82);
-  y += 20;
-  labelValue(doc, 'Fecha de registro', organization.date, page.margin, y, 82);
+  y += 18;
+  labelValue(doc, 'Fecha', organization.date, PAGE.margin, y, 82);
   labelValue(doc, 'Fecha de reporte', new Date(evaluation.createdAt).toLocaleDateString(), 112, y, 82);
-  y += 25;
+  y += 24;
 
-  sectionTitle(doc, 'Calificacion directa seleccionada', y);
+  y = ensureSpace(doc, y, 28, evaluation, logo);
+  sectionTitle(doc, 'Factores de riesgo identificados', y);
   y += 9;
-  doc.setFillColor(...COLORS.lightSlate);
+  const factorText = evaluation.riskFactors?.length
+    ? evaluation.riskFactors.map((factor) => `• ${factor}`).join('\n')
+    : 'No se identificaron factores de atencion elevada.';
+  const factorLines = doc.splitTextToSize(factorText, 170);
+  const factorHeight = Math.max(16, factorLines.length * 5 + 8);
+  doc.setFillColor(...COLORS.light);
   doc.setDrawColor(...COLORS.border);
-  doc.roundedRect(page.margin, y, page.width - page.margin * 2, 20, 3, 3, 'FD');
+  doc.roundedRect(PAGE.margin, y, PAGE.width - PAGE.margin * 2, factorHeight, 3, 3, 'FD');
   doc.setTextColor(...COLORS.navy);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
-  const directText =
-    evaluation.directSelections.length > 0
-      ? evaluation.directSelections.join(', ')
-      : 'Ninguna opcion directa seleccionada';
-  doc.text(doc.splitTextToSize(directText, 170), page.margin + 5, y + 8);
-  y += 32;
+  doc.text(factorLines, PAGE.margin + 5, y + 7);
+  y += factorHeight + 12;
 
-  y = ensureSpace(doc, y, 40, evaluation, logo);
-  sectionTitle(doc, 'Tabla de respuestas', y);
-  y += 10;
-
-  doc.setFillColor(...COLORS.navy);
-  doc.roundedRect(page.margin, y, page.width - page.margin * 2, 10, 2, 2, 'F');
-  doc.setTextColor(...COLORS.white);
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8);
-  doc.text('Criterio', page.margin + 4, y + 7);
-  doc.text('Respuesta', 92, y + 7);
-  doc.text('Puntos', 178, y + 7);
-  y += 10;
-
-  evaluation.answersSummary.forEach((item, index) => {
-    y = ensureSpace(doc, y, 14, evaluation, logo);
-    doc.setFillColor(index % 2 === 0 ? 248 : 255, index % 2 === 0 ? 250 : 255, index % 2 === 0 ? 252 : 255);
-    doc.rect(page.margin, y, page.width - page.margin * 2, 13, 'F');
+  y = ensureSpace(doc, y, 28, evaluation, logo);
+  sectionTitle(doc, 'Respuestas por criterio', y);
+  y += 9;
+  for (const item of evaluation.answersSummary ?? []) {
+    const criterionLines = doc.splitTextToSize(item.criterion ?? item.question, 67);
+    const answerLines = doc.splitTextToSize(item.optionLabel, 82);
+    const rowHeight = Math.max(14, Math.max(criterionLines.length, answerLines.length) * 4 + 7);
+    y = ensureSpace(doc, y, rowHeight, evaluation, logo);
+    doc.setFillColor(...COLORS.light);
     doc.setDrawColor(...COLORS.border);
-    doc.line(page.margin, y + 13, page.width - page.margin, y + 13);
+    doc.rect(PAGE.margin, y, PAGE.width - PAGE.margin * 2, rowHeight, 'FD');
     doc.setTextColor(...COLORS.navy);
-    doc.setFont('helvetica', 'bold');
     doc.setFontSize(8);
-    doc.text(doc.splitTextToSize(item.question, 70), page.margin + 4, y + 5);
-    doc.setFont('helvetica', 'normal');
-    doc.text(doc.splitTextToSize(item.optionLabel, 76), 92, y + 5);
     doc.setFont('helvetica', 'bold');
-    doc.text(String(item.points), 181, y + 5);
-    y += 13;
-  });
+    doc.text(criterionLines, PAGE.margin + 4, y + 6);
+    doc.setFont('helvetica', 'normal');
+    doc.text(answerLines, 88, y + 6);
+    doc.setFont('helvetica', 'bold');
+    doc.text(String(item.points), 184, y + 6);
+    y += rowHeight;
+  }
 
-  y = ensureSpace(doc, y + 12, 34, evaluation, logo);
-  sectionTitle(doc, 'Observaciones', y);
-  y += 10;
+  y = ensureSpace(doc, y + 12, 38, evaluation, logo);
+  sectionTitle(doc, 'Nota legal orientativa', y);
+  y += 9;
+  const legalText = 'Este reporte es una herramienta orientativa para identificar factores de exposicion regulatoria. No determina ni predice una fiscalizacion por la SPDP, no constituye opinion legal vinculante y debe complementarse con analisis juridico, evidencia operativa y el contexto normativo aplicable.';
+  const legalLines = doc.splitTextToSize(legalText, 170);
   doc.setFillColor(255, 251, 235);
   doc.setDrawColor(253, 230, 138);
-  doc.roundedRect(page.margin, y, page.width - page.margin * 2, 26, 3, 3, 'FD');
+  doc.roundedRect(PAGE.margin, y, PAGE.width - PAGE.margin * 2, legalLines.length * 5 + 9, 3, 3, 'FD');
   doc.setTextColor(120, 53, 15);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
-  doc.text(
-    doc.splitTextToSize(
-      'Este reporte documenta el resultado de una herramienta orientativa. Debe complementarse con analisis juridico, evidencias operativas y contexto normativo aplicable.',
-      172,
-    ),
-    page.margin + 5,
-    y + 8,
-  );
+  doc.text(legalLines, PAGE.margin + 5, y + 7);
 
   addFooter(doc);
-  doc.save(`evaluacion-gran-escala-${evaluation.id}.pdf`);
+  doc.save(`reporte-riesgo-supervision-spdp-${evaluation.id}.pdf`);
 };
